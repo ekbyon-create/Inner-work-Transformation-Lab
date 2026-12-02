@@ -12,6 +12,7 @@ import {
   shouldDisplayHeroPhoto,
   splitHighlightSegments,
 } from './workshopHelpers';
+import { buildSeoUrls } from './seoMetadata';
 
 test('isPlaceholderOrEmpty treats empty strings, whitespace, null, and [입력 필요] as unset', () => {
   assert.equal(isPlaceholderOrEmpty(undefined), true);
@@ -132,4 +133,11 @@ test('resolveProgramImage returns image details for configured programs and coll
     null
   );
   assert.equal(resolveProgramImage(undefined, null), null);
+});
+
+test('buildSeoUrls builds canonical and absolute og:image URLs', () => {
+  assert.deepEqual(buildSeoUrls('https://example.vercel.app/', '/'), {
+    canonicalUrl: 'https://example.vercel.app/',
+    ogImageUrl: 'https://example.vercel.app/og-image.png',
+  });
 });
