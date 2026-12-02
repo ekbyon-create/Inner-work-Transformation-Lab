@@ -1,0 +1,6 @@
+{
+  "name": "변형연구소",
+  "description": "처음 온 방문자가 세 워크숍을 둘러보고, 자신에게 맞는 활동과 가져갈 결과물을 확인한 뒤 신청하거나 다음 모집 소식을 보는 변형연구소 워크숍 안내 페이지.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
