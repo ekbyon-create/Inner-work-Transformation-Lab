@@ -108,6 +108,23 @@ export interface ApplicationTabConfig {
   backToOverviewLabel: string;
 }
 
+export interface ShortsConfig {
+  /** 쇼츠 영상 파일 경로 (예: '/workshop-shorts.mp4' 또는 업로드된 로컬 경로) */
+  videoSrc: string;
+  /** 대체 영상 파일 경로 (선택) */
+  fallbackVideoSrc?: string;
+  /** 상단 벽돌색 작은 라벨 */
+  eyebrow: string;
+  /** 제목 */
+  title: string;
+  /** 본문 설명 */
+  description: string;
+  /** 영상 아래 안내 문구 */
+  caption: string;
+  /** 하단 해시태그 키워드 목록 */
+  hashtags: string[];
+}
+
 export interface SiteConfig {
   brandName: string;
   navigation: {
@@ -130,6 +147,7 @@ export interface SiteConfig {
     /** 히어로 오른쪽 인터랙티브 비교 슬라이드 설정 (설정 시 원형 사진 대신 표시됩니다) */
     comparison?: HeroComparisonConfig;
   };
+  shorts: ShortsConfig;
   sectionCopy: {
     programListHeading: string;
     programListHelper: string;
@@ -198,6 +216,16 @@ export const SITE_CONFIG: SiteConfig = {
       balancedLabel: '50 : 50 비교',
       helperCaption: '좌우로 드래그하거나 슬라이더를 움직여 두 워크숍 장면을 비교해 보세요.',
     },
+  },
+  shorts: {
+    videoSrc: '/assets/aistudio/9_________bc1884a0.mp4',
+    fallbackVideoSrc: '/workshop-shorts.mp4',
+    eyebrow: '25초로 먼저 보는 워크숍의 변화',
+    title: '“마음이 개운해요. 보이는 만큼 바뀔 수 있어요.”',
+    description:
+      '뭘 해도 시큰둥하고 지쳐 있던 마음이, 보드판 위의 카드 한 장과 안전한 대화를 만나 천천히 풀려가는 순간을 담았습니다. 말로 꺼내기 어려웠던 마음을 손과 질문으로 마주할 때 찾아오는 개운함을 미리 살펴보세요.',
+    caption: '🔊 소리를 켜고 25초만 들어보세요',
+    hashtags: ['#안전한대화', '#자기변형게임', '#안개가걷힌느낌'],
   },
   sectionCopy: {
     programListHeading: '프로그램 둘러보기',

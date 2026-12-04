@@ -231,3 +231,17 @@ test('formatPilotPrice falls back to 참가비 안내 예정 when unset and SITE
   assert.equal(SITE_CONFIG.programs[2].badge, '손으로 외재화');
   assert.equal(SITE_CONFIG.programs[2].specSummary, '3시간 · 소규모 4~6명 · 오프라인');
 });
+
+test('SITE_CONFIG.shorts includes uploaded video source, fallback path, and 3 hashtags', () => {
+  assert.equal(
+    cleanField(SITE_CONFIG.shorts.videoSrc),
+    '/assets/aistudio/9_________bc1884a0.mp4'
+  );
+  assert.equal(cleanField(SITE_CONFIG.shorts.fallbackVideoSrc), '/workshop-shorts.mp4');
+  assert.equal(SITE_CONFIG.shorts.hashtags.length, 3);
+  assert.deepEqual(SITE_CONFIG.shorts.hashtags, [
+    '#안전한대화',
+    '#자기변형게임',
+    '#안개가걷힌느낌',
+  ]);
+});

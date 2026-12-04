@@ -3,6 +3,7 @@ import { SITE_CONFIG } from './data/siteConfig';
 import { getProgramById } from './utils/workshopHelpers';
 import { Header, type ActiveTab } from './components/Header';
 import { HeroSection } from './components/HeroSection';
+import { ShortsSection } from './components/ShortsSection';
 import { ProgramListSection } from './components/ProgramListSection';
 import { ProgramDetailSection } from './components/ProgramDetailSection';
 import { ApplicationFormTab } from './components/ApplicationFormTab';
@@ -91,6 +92,8 @@ export default function App() {
         {activeTab === 'overview' ? (
           <>
             <HeroSection hero={SITE_CONFIG.hero} onViewSteps={handleViewSteps} />
+
+            <ShortsSection shorts={SITE_CONFIG.shorts} />
 
             <ProgramListSection
               programs={SITE_CONFIG.programs}
