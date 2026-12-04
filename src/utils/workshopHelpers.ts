@@ -292,3 +292,24 @@ export function formatPilotPrice(
 ): string {
   return cleanField(value) ?? fallback;
 }
+
+export interface YoutubeShortsUrls {
+  embedUrl: string;
+  directUrl: string;
+}
+
+/**
+ * Builds YouTube Shorts embed and direct share URLs from a sanitized YouTube video ID.
+ */
+export function buildYoutubeShortsUrls(
+  videoId?: string | null
+): YoutubeShortsUrls | null {
+  const cleaned = cleanField(videoId);
+  if (!cleaned || !/^[A-Za-z0-9_-]{6,20}$/.test(cleaned)) {
+    return null;
+  }
+  return {
+    embedUrl: `https://www.youtube.com/embed/${cleaned}?rel=0&modestbranding=1&playsinline=1`,
+    directUrl: `https://youtube.com/shorts/${cleaned}?feature=share`,
+  };
+}

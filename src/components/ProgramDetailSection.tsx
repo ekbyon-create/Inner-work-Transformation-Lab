@@ -6,6 +6,7 @@ import type {
   WorkshopProgram,
 } from '../data/siteConfig';
 import {
+  buildYoutubeShortsUrls,
   cleanField,
   formatExampleValue,
   resolveExternalUrl,
@@ -33,6 +34,9 @@ export function ProgramDetailSection({
   const formattedContact = formatExampleValue(practiceInfo.contact);
   const hasPracticeInfo = formattedPrice !== null || formattedContact !== null;
   const programImage = resolveProgramImage(program.image, failedImageSrc);
+  const youtubeShorts = program.shortsVideo
+    ? buildYoutubeShortsUrls(program.shortsVideo.videoId)
+    : null;
 
   return (
     <section
@@ -138,6 +142,67 @@ export function ProgramDetailSection({
               )}
             </div>
           </div>
+
+          {/* 25초 유튜브 쇼츠 소개 영상 ('자기변형게임 워크숍' 선택 시에만 진행 순서 위에 노출) */}
+          {program.shortsVideo && youtubeShorts && (
+            <div className="mt-10 pt-10 border-t border-sand-border">
+              <div className="rounded-2xl border border-sand-border bg-sand-canvas/70 p-5 sm:p-8 lg:p-10">
+                <div className="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-9 lg:gap-10 items-center">
+                  <div className="order-2 md:order-1 md:col-span-5 lg:col-span-4 flex flex-col items-center">
+                    <div className="w-full max-w-[280px] aspect-[9/16] overflow-hidden rounded-2xl border border-sand-border bg-ink-primary shadow-md">
+                      <iframe
+                        src={youtubeShorts.embedUrl}
+                        title={program.shortsVideo.iframeTitle}
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        className="h-full w-full border-0"
+                      />
+                    </div>
+
+                    <p className="mt-3 text-center text-xs sm:text-[13px] font-medium text-ink-muted">
+                      {program.shortsVideo.caption}
+                    </p>
+                    <a
+                      href={youtubeShorts.directUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-1.5 inline-flex items-center gap-1 min-h-[36px] text-xs sm:text-[13px] font-medium text-ink-secondary hover:text-brick underline underline-offset-4 decoration-sand-border hover:decoration-brick transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brick rounded-sm"
+                    >
+                      {program.shortsVideo.directLinkLabel}
+                    </a>
+                  </div>
+
+                  <div className="order-1 md:order-2 md:col-span-7 lg:col-span-8 flex flex-col items-start text-left">
+                    <p className="text-xs sm:text-[13px] font-semibold tracking-[-0.01em] text-brick">
+                      {program.shortsVideo.eyebrow}
+                    </p>
+
+                    <h3 className="mt-2.5 font-serif text-[1.35rem] sm:text-[1.75rem] lg:text-[1.95rem] font-bold leading-[1.42] tracking-[-0.02em] text-ink-primary">
+                      {program.shortsVideo.title}
+                    </h3>
+
+                    <p className="mt-4 max-w-xl text-[15px] sm:text-base leading-[1.82] text-ink-secondary">
+                      {program.shortsVideo.description}
+                    </p>
+
+                    <ul
+                      aria-label="자기변형게임 워크숍 키워드"
+                      className="mt-6 flex flex-wrap gap-2"
+                    >
+                      {program.shortsVideo.hashtags.map((tag) => (
+                        <li
+                          key={tag}
+                          className="rounded-md border border-sand-border bg-sand-surface px-3 py-1.5 text-xs sm:text-[13px] font-medium text-ink-secondary"
+                        >
+                          {tag}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* 워크숍 진행 순서 */}
           <div

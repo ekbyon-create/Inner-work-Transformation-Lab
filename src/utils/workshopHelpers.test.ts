@@ -4,6 +4,7 @@ import { SITE_CONFIG } from '../data/siteConfig';
 import {
   HERO_TYPING_INTERVAL_MS,
   HERO_TYPING_PAUSE_MS,
+  buildYoutubeShortsUrls,
   clampSplitPercent,
   cleanField,
   formatExampleValue,
@@ -232,14 +233,20 @@ test('formatPilotPrice falls back to 참가비 안내 예정 when unset and SITE
   assert.equal(SITE_CONFIG.programs[2].specSummary, '3시간 · 소규모 4~6명 · 오프라인');
 });
 
-test('SITE_CONFIG.shorts includes uploaded video source, fallback path, and 3 hashtags', () => {
-  assert.equal(
-    cleanField(SITE_CONFIG.shorts.videoSrc),
-    '/assets/aistudio/9_________bc1884a0.mp4'
-  );
-  assert.equal(cleanField(SITE_CONFIG.shorts.fallbackVideoSrc), '/workshop-shorts.mp4');
-  assert.equal(SITE_CONFIG.shorts.hashtags.length, 3);
-  assert.deepEqual(SITE_CONFIG.shorts.hashtags, [
+test('YouTube Shorts embed is attached only to self-transformation-game with valid embed & share URLs', () => {
+  assert.equal(SITE_CONFIG.programs[0].shortsVideo, undefined);
+  assert.equal(SITE_CONFIG.programs[2].shortsVideo, undefined);
+
+  const gameShorts = SITE_CONFIG.programs[1].shortsVideo;
+  assert.ok(gameShorts);
+  assert.equal(gameShorts.videoId, 'rtTsuqNmggk');
+  assert.deepEqual(buildYoutubeShortsUrls(gameShorts.videoId), {
+    embedUrl: 'https://www.youtube.com/embed/rtTsuqNmggk?rel=0&modestbranding=1&playsinline=1',
+    directUrl: 'https://youtube.com/shorts/rtTsuqNmggk?feature=share',
+  });
+  assert.equal(buildYoutubeShortsUrls('[입력 필요]'), null);
+  assert.equal(buildYoutubeShortsUrls('bad/id?x=1'), null);
+  assert.deepEqual(gameShorts.hashtags, [
     '#안전한대화',
     '#자기변형게임',
     '#안개가걷힌느낌',
