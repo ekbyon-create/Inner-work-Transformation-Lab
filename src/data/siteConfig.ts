@@ -18,9 +18,17 @@ export interface WorkshopProgram {
   id: string;
   title: string;
   category: string;
+  /** 카드 상단 왼쪽 성격/도구 배지 */
+  badge: string;
   isRepresentative?: boolean;
   standaloneNote?: string;
   cardSummary: string;
+  /** 카드 내 추천 대상 박스 한 줄 따옴표 문구 */
+  cardQuote: string;
+  /** 카드 내 핵심 스펙 요약 (시간 · 정원 · 진행 방식) */
+  specSummary: string;
+  /** 카드 하단 파일럿 특별가 (미입력 또는 '[입력 필요]' 시 '참가비 안내 예정' 표시) */
+  pilotPrice: string;
   recommendedFor: string;
   whatWeDo: string;
   takeaway: string;
@@ -50,6 +58,32 @@ export interface HeroPhotoConfig {
   focalPoint: string;
 }
 
+export interface HeroComparisonSide {
+  /** 비교 프레임 이미지 경로 또는 URL */
+  src: string;
+  /** 이미지 대체 텍스트 */
+  alt: string;
+  /** 이미지 모서리 라벨 */
+  badgeLabel: string;
+  /** 빠른 전환 버튼 문구 */
+  presetLabel: string;
+  /** CSS object-position 초점 값 */
+  focalPoint?: string;
+}
+
+export interface HeroComparisonConfig {
+  /** 비교 카드 상단 작은 제목 */
+  heading: string;
+  /** 왼쪽(Before) 이미지 설정 */
+  before: HeroComparisonSide;
+  /** 오른쪽(After) 이미지 설정 */
+  after: HeroComparisonSide;
+  /** 중앙 50:50 비교 버튼 문구 */
+  balancedLabel: string;
+  /** 카드 하단 안내 문구 */
+  helperCaption: string;
+}
+
 export interface PracticeExampleInfo {
   /**
    * 이번 버전에서는 표시하지 않습니다.
@@ -59,11 +93,27 @@ export interface PracticeExampleInfo {
   contact: string;
 }
 
+export interface ApplicationTabConfig {
+  heading: string;
+  description: string;
+  /**
+   * 모든 워크숍 공통으로 연결할 구글 폼 주소 (선택).
+   * 프로그램별 applyUrl이 우선 적용되며, 둘 다 '[입력 필요]'이면 준비 중 안내가 표시됩니다.
+   */
+  sharedGoogleFormUrl: string;
+  programSelectorLabel: string;
+  openExternalLabel: string;
+  preparingTitle: string;
+  preparingDescription: string;
+  backToOverviewLabel: string;
+}
+
 export interface SiteConfig {
   brandName: string;
   navigation: {
     browseLabel: string;
     participationLabel: string;
+    applicationTabLabel: string;
   };
   hero: {
     /** 브랜드 태그라인 / 헤더 상단 문구 */
@@ -77,6 +127,8 @@ export interface SiteConfig {
     /** 첫 화면 주 버튼 문구 */
     stepsCtaLabel: string;
     photo: HeroPhotoConfig;
+    /** 히어로 오른쪽 인터랙티브 비교 슬라이드 설정 (설정 시 원형 사진 대신 표시됩니다) */
+    comparison?: HeroComparisonConfig;
   };
   sectionCopy: {
     programListHeading: string;
@@ -94,7 +146,11 @@ export interface SiteConfig {
     linkPreparingLabel: string;
     examplePriceLabel: string;
     exampleContactLabel: string;
+    pilotPriceLabel: string;
+    pilotPriceFallback: string;
+    applyHelperNotice: string;
   };
+  applicationTab: ApplicationTabConfig;
   programs: WorkshopProgram[];
   practiceInfo: PracticeExampleInfo;
   footerNotice: string;
@@ -109,6 +165,7 @@ export const SITE_CONFIG: SiteConfig = {
   navigation: {
     browseLabel: '프로그램 둘러보기',
     participationLabel: '참여 안내',
+    applicationTabLabel: '워크샵 신청서',
   },
   hero: {
     eyebrow: '깨어 품는 시간, 변형연구소',
@@ -121,6 +178,25 @@ export const SITE_CONFIG: SiteConfig = {
       alt: '[입력 필요]',
       caption: '[입력 필요]',
       focalPoint: '50% 50%',
+    },
+    comparison: {
+      heading: '워크숍 현장 장면 비교',
+      before: {
+        src: '/assets/aistudio/ce0c79b617b1a15b40befc180156b711_b09e3bd1.jpg',
+        alt: '연말 회고 워크숍에서 참여자들이 한 해를 돌아보며 작성한 활동지를 들고 있는 모습',
+        badgeLabel: '연말 회고 · 기록',
+        presetLabel: '연말 회고만',
+        focalPoint: '50% 55%',
+      },
+      after: {
+        src: '/assets/aistudio/DSC05677_662b2dfb.jpg',
+        alt: '자기변형게임 워크숍에서 참여자들이 보드판 위로 주사위를 던지며 활동하는 모습',
+        badgeLabel: '자기변형게임 · 선택',
+        presetLabel: '자기변형게임만',
+        focalPoint: '50% 45%',
+      },
+      balancedLabel: '50 : 50 비교',
+      helperCaption: '좌우로 드래그하거나 슬라이더를 움직여 두 워크숍 장면을 비교해 보세요.',
     },
   },
   sectionCopy: {
@@ -139,15 +215,34 @@ export const SITE_CONFIG: SiteConfig = {
     linkPreparingLabel: '링크 준비 중',
     examplePriceLabel: '참가비',
     exampleContactLabel: '문의',
+    pilotPriceLabel: '파일럿 특별가',
+    pilotPriceFallback: '참가비 안내 예정',
+    applyHelperNotice: '신청서 작성 후 개별 연락처로 참가비 입금 안내와 상세 일정을 보내드립니다.',
+  },
+  applicationTab: {
+    heading: '워크샵 신청서',
+    description: '참여를 원하는 워크숍을 고른 뒤 연결된 구글 폼으로 신청서를 작성해 주세요.',
+    sharedGoogleFormUrl:
+      'https://docs.google.com/forms/d/e/1FAIpQLSc3aduyDhICD1JX3_Ks9qYDuTSxJn9MfHqBZmgUmrbtsGhPFw/viewform',
+    programSelectorLabel: '신청할 워크숍',
+    openExternalLabel: '새 창에서 구글 폼 열기',
+    preparingTitle: '구글 폼 신청서를 준비하고 있어요',
+    preparingDescription:
+      '아직 연결된 구글 폼 링크가 없습니다. 구글 폼 공유 주소를 설정하면 이 화면에서 바로 신청서를 작성하거나 새 창으로 열 수 있어요.',
+    backToOverviewLabel: '워크숍 안내로 돌아가기',
   },
   programs: [
     {
       id: 'year-end-reflection',
       title: '연말 회고 워크숍',
       category: '대표 프로그램 · 4시간',
+      badge: '회고 + 생각작업',
       isRepresentative: true,
       standaloneNote: '연말 회고는 단독으로도 참여해 완료할 수 있어요.',
       cardSummary: '올해의 장면을 돌아보고, 2027년에 우선할 일을 정해요.',
+      cardQuote: '올 한 해를 차분히 정리하고 새해 방향을 세우고 싶은 분',
+      specSummary: '4시간 · 소규모 4~6명 · 오프라인',
+      pilotPrice: '[입력 필요]',
       recommendedFor: '새해 계획을 쓰기 전에, 올해 내가 소중히 여긴 것부터 돌아보고 싶은 분.',
       whatWeDo:
         '『Your Best Year Yet!』를 참고한 4시간 회고입니다. 달력과 사진을 들여다보며 올해를 펼치고, 유독 마음이 가는 순간 하나를 골라 그때의 나를 돌아봅니다.',
@@ -181,14 +276,19 @@ export const SITE_CONFIG: SiteConfig = {
             '내년에 우선할 일 하나와 앞으로 7일 안에 해볼 작은 행동 하나를 정해, 한 장의 계획으로 가져갑니다.',
         },
       ],
-      applyUrl: '[입력 필요]',
+      applyUrl:
+        'https://docs.google.com/forms/d/e/1FAIpQLSc3aduyDhICD1JX3_Ks9qYDuTSxJn9MfHqBZmgUmrbtsGhPFw/viewform',
       noticeUrl: '[입력 필요]',
     },
     {
       id: 'self-transformation-game',
       title: '자기변형게임 워크숍',
       category: '후속 파일럿',
+      badge: '단독 풀세션',
       cardSummary: '살고 싶은 방향을 떠올리며, 게임 속 선택에서 내 마음을 살펴봐요.',
+      cardQuote: '반복되는 선택의 패턴을 깊이 들여다보고 싶은 분',
+      specSummary: '4.5~5시간 · 소규모 4명 · 오프라인',
+      pilotPrice: '[입력 필요]',
       recommendedFor: '살고 싶은 방향은 떠오르지만 실제 선택 앞에서 내가 어떻게 반응하는지 궁금한 분.',
       whatWeDo:
         '탐색하고 싶은 의도를 가지고 게임에 참여합니다. 마음에 남는 장면을 돌아보며 그때 내가 어떤 선택을 했는지 이야기합니다.',
@@ -200,14 +300,19 @@ export const SITE_CONFIG: SiteConfig = {
         focalPoint: '50% 45%',
       },
       steps: [],
-      applyUrl: '[입력 필요]',
+      applyUrl:
+        'https://docs.google.com/forms/d/e/1FAIpQLSc3aduyDhICD1JX3_Ks9qYDuTSxJn9MfHqBZmgUmrbtsGhPFw/viewform',
       noticeUrl: '[입력 필요]',
     },
     {
       id: 'lego-self-exploration',
       title: '레고 자기탐색 워크숍',
       category: '후속 파일럿',
+      badge: '손으로 외재화',
       cardSummary: '말로 설명하기 어려운 ‘내가 살고 싶은 하루’를 손으로 만들어 봐요.',
+      cardQuote: '머리로만 맴도는 고민을 부담 없이 꺼내보고 싶은 분',
+      specSummary: '3시간 · 소규모 4~6명 · 오프라인',
+      pilotPrice: '[입력 필요]',
       recommendedFor: '원하는 일상을 머릿속으로만 그려 왔고, 직접 만들어 보며 생각을 정리하고 싶은 분.',
       whatWeDo:
         '레고로 살고 싶은 하루의 한 장면을 만듭니다. 내가 만든 모형을 설명하면서, 그 하루가 가능하려면 무엇이 필요한지 살펴봅니다.',
@@ -219,7 +324,8 @@ export const SITE_CONFIG: SiteConfig = {
         focalPoint: '50% 45%',
       },
       steps: [],
-      applyUrl: '[입력 필요]',
+      applyUrl:
+        'https://docs.google.com/forms/d/e/1FAIpQLSc3aduyDhICD1JX3_Ks9qYDuTSxJn9MfHqBZmgUmrbtsGhPFw/viewform',
       noticeUrl: '[입력 필요]',
     },
   ],

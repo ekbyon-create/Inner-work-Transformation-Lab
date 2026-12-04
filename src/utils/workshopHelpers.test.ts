@@ -2,14 +2,22 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SITE_CONFIG } from '../data/siteConfig';
 import {
+  HERO_TYPING_INTERVAL_MS,
+  HERO_TYPING_PAUSE_MS,
+  clampSplitPercent,
   cleanField,
   formatExampleValue,
+  formatPilotPrice,
+  getComparisonBadgeVisibility,
   getProgramById,
   isPlaceholderOrEmpty,
   resolveExternalUrl,
   resolveFocalPoint,
+  resolveGoogleFormUrls,
   resolveProgramImage,
+  shouldDisplayHeroComparison,
   shouldDisplayHeroPhoto,
+  sliceHighlightSegments,
   splitHighlightSegments,
 } from './workshopHelpers';
 import { buildSeoUrls } from './seoMetadata';
@@ -111,10 +119,15 @@ test('default SITE_CONFIG has year-end-reflection first with 4 steps and unset p
   assert.equal(formatExampleValue(SITE_CONFIG.practiceInfo.contact), null);
   assert.equal(SITE_CONFIG.footerNotice, '연습용 예시 페이지');
 
+  const expectedGoogleFormUrl =
+    'https://docs.google.com/forms/d/e/1FAIpQLSc3aduyDhICD1JX3_Ks9qYDuTSxJn9MfHqBZmgUmrbtsGhPFw/viewform';
+  for (const program of SITE_CONFIG.programs) {
+    assert.equal(resolveExternalUrl(program.applyUrl), expectedGoogleFormUrl);
+    assert.equal(resolveExternalUrl(program.noticeUrl), null);
+  }
+
   const lego = getProgramById(SITE_CONFIG.programs, 'lego-self-exploration');
   assert.equal(lego.title, '레고 자기탐색 워크숍');
-  assert.equal(resolveExternalUrl(lego.applyUrl), null);
-  assert.equal(resolveExternalUrl(lego.noticeUrl), null);
 
   const fallback = getProgramById(SITE_CONFIG.programs, 'unknown-id');
   assert.equal(fallback.id, 'year-end-reflection');
@@ -140,4 +153,81 @@ test('buildSeoUrls builds canonical and absolute og:image URLs', () => {
     canonicalUrl: 'https://example.vercel.app/',
     ogImageUrl: 'https://example.vercel.app/og-image.png',
   });
+});
+
+test('resolveGoogleFormUrls builds embeddable URL for docs.google.com/forms and handles short links', () => {
+  assert.equal(resolveGoogleFormUrls('[입력 필요]', '[입력 필요]'), null);
+
+  const fullForm = resolveGoogleFormUrls(
+    'https://docs.google.com/forms/d/e/1FAIpQLScExample/viewform',
+    '[입력 필요]'
+  );
+  assert.deepEqual(fullForm, {
+    openUrl: 'https://docs.google.com/forms/d/e/1FAIpQLScExample/viewform',
+    embedUrl: 'https://docs.google.com/forms/d/e/1FAIpQLScExample/viewform?embedded=true',
+  });
+
+  const sharedShort = resolveGoogleFormUrls(
+    '[입력 필요]',
+    'https://forms.gle/abc123Example'
+  );
+  assert.deepEqual(sharedShort, {
+    openUrl: 'https://forms.gle/abc123Example',
+    embedUrl: null,
+  });
+});
+
+test('hero comparison helpers clamp split percentages, toggle edge labels, and validate config', () => {
+  assert.equal(clampSplitPercent(-12), 0);
+  assert.equal(clampSplitPercent(145), 100);
+  assert.equal(clampSplitPercent(42.34), 42.3);
+  assert.equal(clampSplitPercent(Number.NaN), 50);
+
+  assert.deepEqual(getComparisonBadgeVisibility(50), {
+    showBeforeBadge: true,
+    showAfterBadge: true,
+  });
+  assert.deepEqual(getComparisonBadgeVisibility(10), {
+    showBeforeBadge: false,
+    showAfterBadge: true,
+  });
+  assert.deepEqual(getComparisonBadgeVisibility(90), {
+    showBeforeBadge: true,
+    showAfterBadge: false,
+  });
+
+  assert.equal(shouldDisplayHeroComparison(SITE_CONFIG.hero.comparison), true);
+  assert.equal(shouldDisplayHeroComparison(undefined), false);
+});
+
+test('hero typing helpers enforce 120ms/2000ms cadence and slice segments safely', () => {
+  assert.equal(HERO_TYPING_INTERVAL_MS, 120);
+  assert.equal(HERO_TYPING_PAUSE_MS, 2000);
+
+  const segments = splitHighlightSegments(
+    '보이는 만큼 바뀝니다. 관점이, 선택이, 그리고 삶이',
+    '선택이'
+  );
+  assert.deepEqual(sliceHighlightSegments(segments, 0), []);
+  assert.deepEqual(sliceHighlightSegments(segments, 5), [
+    { text: '보이는 만', highlighted: false },
+  ]);
+  assert.deepEqual(sliceHighlightSegments(segments, 20), [
+    { text: '보이는 만큼 바뀝니다. 관점이, ', highlighted: false },
+    { text: '선택', highlighted: true },
+  ]);
+  assert.deepEqual(sliceHighlightSegments(segments, 100), segments);
+});
+
+test('formatPilotPrice falls back to 참가비 안내 예정 when unset and SITE_CONFIG cards include specs', () => {
+  assert.equal(formatPilotPrice('[입력 필요]'), '참가비 안내 예정');
+  assert.equal(formatPilotPrice('  '), '참가비 안내 예정');
+  assert.equal(formatPilotPrice('90,000원'), '90,000원');
+
+  assert.equal(SITE_CONFIG.programs[0].badge, '회고 + 생각작업');
+  assert.equal(SITE_CONFIG.programs[0].specSummary, '4시간 · 소규모 4~6명 · 오프라인');
+  assert.equal(SITE_CONFIG.programs[1].badge, '단독 풀세션');
+  assert.equal(SITE_CONFIG.programs[1].specSummary, '4.5~5시간 · 소규모 4명 · 오프라인');
+  assert.equal(SITE_CONFIG.programs[2].badge, '손으로 외재화');
+  assert.equal(SITE_CONFIG.programs[2].specSummary, '3시간 · 소규모 4~6명 · 오프라인');
 });

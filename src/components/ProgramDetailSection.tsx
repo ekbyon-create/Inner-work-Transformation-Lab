@@ -6,6 +6,7 @@ import type {
   WorkshopProgram,
 } from '../data/siteConfig';
 import {
+  cleanField,
   formatExampleValue,
   resolveExternalUrl,
   resolveProgramImage,
@@ -210,15 +211,23 @@ export function ProgramDetailSection({
 
             <div className="mt-7 flex flex-col items-start gap-4">
               {applyHref ? (
-                <a
-                  href={applyHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-7 py-3 rounded-lg bg-brick text-sand-surface text-[15px] font-medium hover:bg-brick-hover transition-colors duration-200 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brick"
-                >
-                  <span>{sectionCopy.applyButtonLabel}</span>
-                  <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
-                </a>
+                <div className="flex flex-col items-start gap-2.5 w-full sm:w-auto">
+                  <a
+                    href={applyHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${program.title} ${sectionCopy.applyButtonLabel}`}
+                    className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-7 py-3 rounded-lg bg-[#A64B38] text-sand-surface text-[15px] font-medium hover:bg-[#8E3D2D] transition-colors duration-200 whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#A64B38]"
+                  >
+                    <span>{sectionCopy.applyButtonLabel}</span>
+                    <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+                  </a>
+                  {cleanField(sectionCopy.applyHelperNotice) && (
+                    <p className="text-[13px] leading-relaxed text-ink-muted">
+                      {sectionCopy.applyHelperNotice}
+                    </p>
+                  )}
+                </div>
               ) : (
                 <button
                   type="button"

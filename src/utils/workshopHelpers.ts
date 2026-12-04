@@ -1,4 +1,5 @@
 import type {
+  HeroComparisonConfig,
   HeroPhotoConfig,
   ProgramImageConfig,
   WorkshopProgram,
@@ -156,4 +157,138 @@ export function getProgramById(
   id: string
 ): WorkshopProgram {
   return programs.find((program) => program.id === id) ?? programs[0];
+}
+
+export interface GoogleFormLinks {
+  openUrl: string;
+  embedUrl: string | null;
+}
+
+/**
+ * Resolves a public Google Form URL (or external application URL) into a safe
+ * external open URL and, when hosted on docs.google.com/forms, an embeddable URL.
+ */
+export function resolveGoogleFormUrls(
+  programApplyUrl?: string | null,
+  sharedGoogleFormUrl?: string | null
+): GoogleFormLinks | null {
+  const validUrl =
+    resolveExternalUrl(programApplyUrl) ?? resolveExternalUrl(sharedGoogleFormUrl);
+  if (!validUrl) {
+    return null;
+  }
+
+  try {
+    const openParsed = new URL(validUrl);
+    if (
+      openParsed.hostname === 'docs.google.com' &&
+      openParsed.pathname.startsWith('/forms/')
+    ) {
+      if (openParsed.pathname.endsWith('/edit')) {
+        openParsed.pathname = openParsed.pathname.replace(/\/edit$/, '/viewform');
+      }
+      openParsed.searchParams.delete('embedded');
+      const openUrl = openParsed.toString();
+
+      const embedParsed = new URL(openUrl);
+      embedParsed.searchParams.set('embedded', 'true');
+      return {
+        openUrl,
+        embedUrl: embedParsed.toString(),
+      };
+    }
+
+    return {
+      openUrl: validUrl,
+      embedUrl: null,
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Clamps a split comparison slider percentage between 0 and 100 with 0.1 precision.
+ */
+export function clampSplitPercent(value: number): number {
+  if (!Number.isFinite(value)) {
+    return 50;
+  }
+  const rounded = Math.round(value * 10) / 10;
+  return Math.min(100, Math.max(0, rounded));
+}
+
+/**
+ * Determines whether the corner overlay labels should stay visible at the given split percent.
+ */
+export function getComparisonBadgeVisibility(splitPercent: number): {
+  showBeforeBadge: boolean;
+  showAfterBadge: boolean;
+} {
+  return {
+    showBeforeBadge: splitPercent >= 15,
+    showAfterBadge: splitPercent <= 85,
+  };
+}
+
+/**
+ * Returns true when both before and after comparison images have valid non-placeholder sources.
+ */
+export function shouldDisplayHeroComparison(
+  comparison?: HeroComparisonConfig | null
+): comparison is HeroComparisonConfig {
+  if (!comparison) {
+    return false;
+  }
+  return (
+    cleanField(comparison.before?.src) !== null &&
+    cleanField(comparison.after?.src) !== null
+  );
+}
+
+export const HERO_TYPING_INTERVAL_MS = 120;
+export const HERO_TYPING_PAUSE_MS = 2000;
+
+/**
+ * Slices highlight segments up to `charCount` Unicode characters while preserving highlight flags.
+ */
+export function sliceHighlightSegments(
+  segments: HighlightSegment[],
+  charCount: number
+): HighlightSegment[] {
+  if (charCount <= 0 || segments.length === 0) {
+    return [];
+  }
+
+  let remaining = charCount;
+  const sliced: HighlightSegment[] = [];
+
+  for (const segment of segments) {
+    if (remaining <= 0) {
+      break;
+    }
+    const chars = Array.from(segment.text);
+    if (chars.length <= remaining) {
+      sliced.push(segment);
+      remaining -= chars.length;
+    } else {
+      sliced.push({
+        text: chars.slice(0, remaining).join(''),
+        highlighted: segment.highlighted,
+      });
+      remaining = 0;
+    }
+  }
+
+  return sliced;
+}
+
+/**
+ * Formats a program's pilot price, falling back to '참가비 안내 예정' when empty or '[입력 필요]'.
+ */
+export function formatPilotPrice(
+  value?: string | null,
+  fallback = '참가비 안내 예정'
+): string {
+  return cleanField(value) ?? fallback;
 }
